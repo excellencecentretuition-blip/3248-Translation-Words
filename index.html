@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English to Urdu – Word Practice</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --primary: #2c3e50; --secondary: #27ae60; --wrong: #e74c3c; --bg: #f0f2f5; --accent: #f39c12; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; margin: 0; }
+        
+        .text-logo { position: absolute; top: 15px; right: 20px; text-align: right; border-right: 5px solid var(--primary); padding-right: 15px; }
+        .logo-main { font-family: 'Bangers', cursive; font-size: 2.2rem; color: var(--primary); line-height: 0.9; display: block; letter-spacing: 2px; }
+        .logo-sub { font-size: 0.8rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+        .card { margin-top: 100px; max-width: 600px; width: 100%; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); box-sizing: border-box; }
+        .stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 25px; }
+        .stat-item { background: #f8f9fa; padding: 10px; border-radius: 12px; text-align: center; border: 1px solid #eee; }
+        .stat-label { font-size: 0.75rem; color: #666; text-transform: uppercase; }
+        .stat-val { display: block; font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+        
+        .word-display { font-size: 2.8rem; font-weight: 700; text-align: center; margin: 15px 0; color: #222; min-height: 100px; line-height: 1.3; }
+        .urdu-answer { font-family: 'Noto Nastaliq Urdu', serif; font-size: 1.4rem; direction: rtl; text-align: right; }
+        
+        input { width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 12px; font-size: 1.2rem; text-align: center; outline: none; box-sizing: border-box; transition: border 0.3s; }
+        input:focus { border-color: var(--primary); }
+        
+        button { width: 100%; padding: 15px; margin-top: 15px; border-radius: 12px; border: none; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-check { background: var(--primary); color: white; }
+        .btn-next { background: var(--secondary); color: white; }
+        .btn-override { background: white; color: var(--accent); border: 2px solid var(--accent) !important; margin-top: 10px; font-size: 0.9rem; }
+        
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 12px; display: none; text-align: center; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .admin-panel { max-width: 600px; width: 100%; margin-top: 40px; background: #fff; padding: 20px; border-radius: 12px; border: 1px dashed #ccc; font-size: 0.85rem; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+        td.urdu-cell { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; text-align: right; }
+        
+        .footer-links { width: 100%; max-width: 600px; text-align: center; padding: 20px; border-top: 1px solid #ddd; margin-top: 40px; }
+        .link-group { margin-bottom: 12px; display: flex; justify-content: center; gap: 20px; font-weight: 600; }
+        .footer-links a { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+        .footer-links a:hover { color: var(--secondary); text-decoration: underline; }
+        .reset-link { margin-top: 20px; color: var(--wrong); cursor: pointer; font-size: 0.8rem; opacity: 0.5; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="text-logo">
+    <span class="logo-main">EXCELLENCE</span>
+    <span class="logo-sub">BY ADEEL KAPASI</span>
+</div>
+
+<div class="card">
+    <div class="stats-bar">
+        <div class="stat-item"><span class="stat-label">Mastery</span><span class="stat-val" id="perc">0/0</span></div>
+        <div class="stat-item"><span class="stat-label">Struggling</span><span class="stat-val" id="wrongs">0</span></div>
+        <div class="stat-item"><span class="stat-label">Progress</span><span class="stat-val" id="prog">0/20</span></div>
+    </div>
+
+    <div class="word-display" id="q-word">...</div>
+    <input type="text" id="answer-input" placeholder="Enter Urdu meaning..." autocomplete="off">
+    
+    <div id="feedback-box" class="feedback">
+        <div id="fb-status" style="font-weight:bold; font-size:1.2rem;"></div>
+        <div id="fb-meaning" class="urdu-answer" style="font-size:1.1rem; margin-top: 5px;"></div>
+        <button id="override-btn" class="btn-override" style="display:none;">I am right (Add to My Dictionary)</button>
+    </div>
+    
+    <button id="action-btn" class="btn-check">Check Answer</button>
+</div>
+
+<div class="admin-panel" id="admin-panel">
+    <strong>Admin: Review Student Suggestions</strong>
+    <table id="suggestion-table">
+        <thead><tr><th>English</th><th>Suggested (Urdu)</th><th>Action</th></tr></thead>
+        <tbody id="suggestion-body"></tbody>
+    </table>
+</div>
+
+<div class="reset-link" onclick="resetDB()">Reset Local Progress Data</div>
+
+<div class="footer-links">
+    <div class="link-group">
+        <a href="https://share.google/wzDR9YiAglJQejWL2" target="_blank">Campus 1</a>
+        <a href="https://share.google/jurbflthx15y1ViwP" target="_blank">Campus 2</a>
+    </div>
+    <div class="link-group">
+        <a href="http://www.youtube.com/@AdeelAbbasKapasi" target="_blank">YouTube Adeel Kapasi</a>
+        <a href="http://www.youtube.com/@excellencetuitioncentre1786" target="_blank">YouTube Excellence</a>
+    </div>
+</div>
+
+<script>
+// --- English → Urdu word list (expand as needed) ---
+const rawData = [
+    { "en": "Water", "ur": "پانی" }, { "en": "Book", "ur": "کتاب" }, { "en": "House", "ur": "گھر" },
+    { "en": "School", "ur": "اسکول" }, { "en": "Teacher", "ur": "استاد" }, { "en": "Student", "ur": "طالب علم" },
+    { "en": "Friend", "ur": "دوست" }, { "en": "Mother", "ur": "ماں" }, { "en": "Father", "ur": "باپ" },
+    { "en": "Brother", "ur": "بھائی" }, { "en": "Sister", "ur": "بہن" }, { "en": "Day", "ur": "دن" },
+    { "en": "Night", "ur": "رات" }, { "en": "Sun", "ur": "سورج" }, { "en": "Moon", "ur": "چاند" },
+    { "en": "Food", "ur": "کھانا" }, { "en": "Door", "ur": "دروازہ" }, { "en": "Window", "ur": "کھڑکی" },
+    { "en": "Pen", "ur": "قلم" }, { "en": "Paper", "ur": "کاغذ" }, { "en": "Table", "ur": "میز" },
+    { "en": "Chair", "ur": "کرسی" }, { "en": "Hand", "ur": "ہاتھ" }, { "en": "Eye", "ur": "آنکھ" },
+    { "en": "Head", "ur": "سر" }, { "en": "Heart", "ur": "دل" }, { "en": "Name", "ur": "نام" },
+    { "en": "Time", "ur": "وقت" }, { "en": "Year", "ur": "سال" }, { "en": "Morning", "ur": "صبح" },
+    { "en": "Evening", "ur": "شام" }, { "en": "Good", "ur": "اچھا" }, { "en": "Bad", "ur": "برا" },
+    { "en": "Big", "ur": "بڑا" }, { "en": "Small", "ur": "چھوٹا" }, { "en": "New", "ur": "نیا" },
+    { "en": "Old", "ur": "پرانا" }, { "en": "One", "ur": "ایک" }, { "en": "Two", "ur": "دو" },
+    { "en": "Three", "ur": "تین" }, { "en": "Come", "ur": "آؤ" }, { "en": "Go", "ur": "جاؤ" },
+    { "en": "Read", "ur": "پڑھنا" }, { "en": "Write", "ur": "لکھنا" }, { "en": "Love", "ur": "محبت" },
+    { "en": "Peace", "ur": "امن" }, { "en": "Truth", "ur": "سچ" }, { "en": "Right", "ur": "حق" },
+    { "en": "Wrong", "ur": "غلط" }, { "en": "Question", "ur": "سوال" }, { "en": "Answer", "ur": "جواب" },
+    { "en": "Help", "ur": "مدد" }, { "en": "Work", "ur": "کام" }, { "en": "Life", "ur": "زندگی" },
+    { "en": "Death", "ur": "موت" }, { "en": "Light", "ur": "روشنی" }, { "en": "Dark", "ur": "اندھیرا" },
+    { "en": "Hot", "ur": "گرم" }, { "en": "Cold", "ur": "ٹھنڈا" }, { "en": "Beautiful", "ur": "خوبصورت" },
+    { "en": "Ugly", "ur": "بدصورت" }, { "en": "Easy", "ur": "آسان" }, { "en": "Difficult", "ur": "مشکل" },
+    { "en": "Happy", "ur": "خوش" }, { "en": "Sad", "ur": "اداس" }, { "en": "Angry", "ur": "غصہ" },
+    { "en": "Kind", "ur": "مہربان" }, { "en": "Clean", "ur": "صاف" }, { "en": "Dirty", "ur": "گندا" },
+    { "en": "Fast", "ur": "تیز" }, { "en": "Slow", "ur": "آہستہ" }, { "en": "Near", "ur": "قریب" },
+    { "en": "Far", "ur": "دور" }, { "en": "Today", "ur": "آج" }, { "en": "Tomorrow", "ur": "کل" },
+    { "en": "Yesterday", "ur": "کل" }, { "en": "Now", "ur": "اب" }, { "en": "Here", "ur": "یہاں" },
+    { "en": "There", "ur": "وہاں" }
+];
+
+// --- Essay / composition master dictionary (merged into rawData below) ---
+const urduEssayMasterDictionary = {
+  "STRUCTURAL_SIGNPOSTS": [
+    { "en": "Firstly", "ur": "سب سے پہلے / اول / اولاً" },
+    { "en": "Secondly", "ur": "دوسری بات یہ کہ / ثانیاً" },
+    { "en": "Thirdly", "ur": "تیسری اہم بات / ثالثاً" },
+    { "en": "In my opinion", "ur": "میری رائے میں / میرے نزدیک / میرے نقطہ نظر سے" },
+    { "en": "It is worth noting", "ur": "یہ بات قابلِ غور ہے کہ / قابلِ ذکر بات یہ ہے" },
+    { "en": "Generally speaking", "ur": "عام طور پر / مجموعی طور پر" },
+    { "en": "To some extent", "ur": "کسی حد تک / ایک حد تک" },
+    { "en": "On the other hand", "ur": "دوسری جانب / اس کے برعکس / جبکہ" },
+    { "en": "In contrast", "ur": "اس کے الٹ / تضاد کے طور پر / برخلاف اس کے" },
+    { "en": "Consequently", "ur": "نتیجتاً / اس کے نتیجے میں / جس کے باعث" },
+    { "en": "Specifically", "ur": "خاص طور پر / خصوصاً" },
+    { "en": "In addition to this", "ur": "اس کے ساتھ ساتھ / مزید یہ کہ" },
+    { "en": "For instance", "ur": "مثال کے طور پر / مثلاً" },
+    { "en": "In summary", "ur": "مختصراً / خلاصہ یہ کہ / قصہ مختصر" },
+    { "en": "To conclude", "ur": "آخر میں / الغرض / حاصلِ کلام / اختتامِ کلام" },
+    { "en": "Moreover", "ur": "علاوہ ازیں / مزید برآں" },
+    { "en": "In light of this", "ur": "اس تناظر میں / اس روشنی میں" },
+    { "en": "Briefly", "ur": "مختصر یہ کہ / اختصار کے ساتھ" },
+    { "en": "As far as ... is concerned", "ur": "جہاں تک ... کا تعلق ہے" }
+  ],
+  "CRITICAL_THINKING": [
+    { "en": "Essential", "ur": "لازمی / ضروری / ناگزیر / کلیدی" },
+    { "en": "Significant", "ur": "نمایاں / اہم / گہرا / دور رس" },
+    { "en": "Effective", "ur": "موثر / کارگر" },
+    { "en": "Negative impact", "ur": "منفی اثرات / بد اثرات" },
+    { "en": "Positive role", "ur": "مثبت کردار / تعمیری کردار" },
+    { "en": "Controversial", "ur": "متنازع / بحث طلب" },
+    { "en": "Evidence / Proof", "ur": "ثبوت / شہادت / دلیل / منطق" },
+    { "en": "Solution", "ur": "حل / تدارک / سدِ باب" },
+    { "en": "Preventative measures", "ur": "احتیاطی تدابیر / روک تھام" },
+    { "en": "Fundamental right", "ur": "بنیادی حق" },
+    { "en": "Advantage / Benefit", "ur": "فائدہ / نفع / مراتب" },
+    { "en": "Disadvantage / Drawback", "ur": "نقصان / خامی / قباحت" },
+    { "en": "Inevitable", "ur": "اٹل / یقینی" },
+    { "en": "To emphasize", "ur": "زور دینا / اجاگر کرنا" },
+    { "en": "Undeniable", "ur": "ناقابلِ انکار" },
+    { "en": "Constructive criticism", "ur": "تعمیری تنقید" },
+    { "en": "Logical reasoning", "ur": "منطقی استدلال" },
+    { "en": "A double-edged sword", "ur": "دو دھاری تلوار" },
+    { "en": "Root cause", "ur": "بنیادی وجہ / جڑ" }
+  ],
+  "TOPIC_SPECIFIC_NOUNS": [
+    { "en": "Standard of living", "ur": "معیارِ زندگی" },
+    { "en": "Social media", "ur": "سماجی میڈیا / ابلاغِ عامہ" },
+    { "en": "Physical health", "ur": "جسمانی صحت" },
+    { "en": "Mental health", "ur": "ذہنی صحت / نفسیاتی توازن" },
+    { "en": "Unemployment", "ur": "بے روزگاری" },
+    { "en": "Environment / Pollution", "ur": "ماحولیات / آلودگی" },
+    { "en": "Natural disasters", "ur": "قدرتی آفات" },
+    { "en": "Tradition vs Modernity", "ur": "روایت بمقابلہ جدت" },
+    { "en": "Globalisation", "ur": "عالمگیریت / عالمگیر ہونا" },
+    { "en": "Patriotism", "ur": "حب الوطنی" },
+    { "en": "Tolerance", "ur": "رواداری / برداشت / تحمل" },
+    { "en": "Self-confidence", "ur": "خود اعتمادی" },
+    { "en": "Poverty", "ur": "غربت / افلاس" },
+    { "en": "Illiteracy", "ur": "جہالت / ناخواندگی" },
+    { "en": "Justice and Equality", "ur": "عدل و انصاف اور مساوات" },
+    { "en": "Technology / Internet", "ur": "ٹیکنالوجی / انٹرنیٹ" },
+    { "en": "Ethics / Morality", "ur": "اخلاقیات / اقدار" },
+    { "en": "Economic crisis", "ur": "معاشی بحران" },
+    { "en": "Cultural heritage", "ur": "ثقافتی ورثہ" },
+    { "en": "Urbanization", "ur": "شہریانہ / شہروں کی آبادی میں اضافہ" },
+    { "en": "Cybercrime", "ur": "سائبر جرم / انٹرنیٹ کے جرائم" },
+    { "en": "Overpopulation", "ur": "گنجان آبادی / آبادی کی بہتات" }
+  ],
+  "PROVERBS_AND_IDIOMS": [
+    { "en": "To work hard", "ur": "دن رات ایک کرنا / جی توڑ محنت کرنا / خون پسینہ ایک کرنا" },
+    { "en": "To be extremely happy", "ur": "پھولے نہ سمانا / باغ باغ ہونا / خوشی کی انتہا نہ رہنا" },
+    { "en": "An apple of one's eye", "ur": "آنکھوں کا تارہ / بہت پیارا ہونا" },
+    { "en": "A blessing in disguise", "ur": "زحمت میں رحمت / چھپی ہوئی نعمت" },
+    { "en": "To make progress", "ur": "دن دگنی رات چگنی ترقی کرنا" },
+    { "en": "To face difficulties", "ur": "پاپڑ بیلنا / مشکلات کا سامنا کرنا / کٹھن راستے سے گزرنا" },
+    { "en": "Empty vessels make most noise", "ur": "تھوتھا چنا باجے گھنا" },
+    { "en": "Knowledge is power", "ur": "علم بڑی دولت ہے" },
+    { "en": "United we stand", "ur": "اتفاق میں برکت ہے" },
+    { "en": "Time is money", "ur": "وقت کی قدر کریں / وقت بڑی دولت ہے" },
+    { "en": "To be very angry", "ur": "آگ بگولہ ہونا" },
+    { "en": "To turn a deaf ear", "ur": "کان پر جوں نہ رینگنا" },
+    { "en": "Tit for tat", "ur": "جیسی کرنی ویسی بھرنی" },
+    { "en": "To give up / Lose hope", "ur": "ہمت ہارنا" }
+  ],
+  "GRAMMAR_AND_BASICS": [
+    { "en": "Because of / Due to", "ur": "کے باعث / کی وجہ سے / کی بنا پر" },
+    { "en": "Should be", "ur": "ہونا چاہیئے" },
+    { "en": "In spite of / Despite", "ur": "کے باوجود / قطع نظر" },
+    { "en": "According to", "ur": "کے مطابق / کی رو سے" },
+    { "en": "Furthermore / Moreover", "ur": "مزید برآں / علاوہ ازیں" },
+    { "en": "Usually", "ur": "عام طور پر / مروجہ طور پر" },
+    { "en": "Rarely", "ur": "کبھی کبھار / شاذ و نادر" },
+    { "en": "Always", "ur": "ہمیشہ / سدا" },
+    { "en": "Perhaps / Maybe", "ur": "شاید / غالباً" },
+    { "en": "Certainly / Definitely", "ur": "یقیناً / بے شک" },
+    { "en": "With reference to", "ur": "کے حوالے سے" },
+    { "en": "Unless", "ur": "جب تک کہ" },
+    { "en": "Provided that", "ur": "بشرطیکہ" },
+    { "en": "Likewise", "ur": "اسی طرح / بالکل اسی طرح" },
+    { "en": "At least", "ur": "کم از کم" }
+  ],
+  "DATA_AND_EVIDENCE": [
+    { "en": "Recent survey", "ur": "حالیہ سروے" },
+    { "en": "According to statistics", "ur": "اعداد و شمار کے مطابق" },
+    { "en": "Majority", "ur": "اکثریت" },
+    { "en": "Minority", "ur": "اقلیت" },
+    { "en": "Percentage", "ur": "فیصد" },
+    { "en": "Average", "ur": "اوسط" }
+  ]
+};
+rawData.push(...Object.values(urduEssayMasterDictionary).flat());
+
+// --- Same QA logic (key by English). Mastery = 2 correct; mastered words skip 10 sessions. ---
+let db = JSON.parse(localStorage.getItem('urdu_en_ur_v1')) || { history: {}, wrongQueue: [], userMeanings: {}, masteredAtSession: {}, sessionCounter: 0 };
+if (db.masteredAtSession == null) db.masteredAtSession = {};
+if (typeof db.sessionCounter !== 'number') db.sessionCounter = 0;
+let suggestions = JSON.parse(localStorage.getItem('urdu_suggestions')) || [];
+let currentSet = [];
+let index = 0;
+let state = 'ASKING';
+
+const MASTERY_COUNT = 2;
+const MASTERY_COOLDOWN_SESSIONS = 10;
+
+function isRecentlyMastered(w) {
+    const count = db.history[w.en] || 0;
+    if (count < MASTERY_COUNT) return false;
+    const at = db.masteredAtSession[w.en];
+    if (at == null) return false;
+    return (db.sessionCounter - at) < MASTERY_COOLDOWN_SESSIONS;
+}
+
+function startSession() {
+    db.sessionCounter++;
+    let mistakes = rawData.filter(w => db.wrongQueue.includes(w.en));
+    let others = rawData.filter(w => {
+        if (db.wrongQueue.includes(w.en)) return false;
+        if (isRecentlyMastered(w)) return false;
+        return true;
+    }).sort(() => Math.random() - 0.5);
+    currentSet = [...mistakes, ...others].slice(0, 20);
+    index = 0;
+    updateStats();
+    renderAdmin();
+    renderWord();
+}
+
+function renderWord() {
+    state = 'ASKING';
+    const word = currentSet[index];
+    const inputField = document.getElementById('answer-input');
+    
+    document.getElementById('q-word').innerText = word.en;
+    inputField.value = "";
+    inputField.disabled = false;
+    inputField.focus(); 
+    
+    document.getElementById('feedback-box').style.display = "none";
+    document.getElementById('override-btn').style.display = "none";
+    
+    const btn = document.getElementById('action-btn');
+    btn.innerText = "Check Answer";
+    btn.className = "btn-check";
+    document.getElementById('prog').innerText = (currentSet.length ? (index + 1) + '/' + currentSet.length : '0/20');
+}
+
+function normalizeForMatch(s) {
+    if (!s || typeof s !== 'string') return '';
+    return s.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function checkAnswer() {
+    const userAns = document.getElementById('answer-input').value.trim().replace(/\s+/g, ' ');
+    // Enter with no input = "don't know" → treat as wrong and show feedback, then Next
+    const word = currentSet[index];
+    let validList = word.ur.split(/[\/\-]/).map(m => m.trim()).filter(Boolean);
+    if (db.userMeanings[word.en]) validList = [...validList, ...db.userMeanings[word.en]];
+
+    const userNorm = normalizeForMatch(userAns);
+    const isCorrect = userAns.length > 0 && validList.some(target => {
+        const t = target.trim();
+        if (userAns === t) return true;
+        const tNorm = normalizeForMatch(t);
+        if (userNorm === tNorm) return true;
+        if (userNorm.length > 1 && tNorm.length > 1 && (tNorm.includes(userNorm) || userNorm.includes(tNorm))) return true;
+        return false;
+    });
+
+    displayFeedback(isCorrect, word, userAns);
+}
+
+function displayFeedback(isCorrect, word, userAns) {
+    const fbox = document.getElementById('feedback-box');
+    state = 'FEEDBACK';
+    document.getElementById('answer-input').disabled = true;
+    fbox.style.display = "block";
+
+    if (isCorrect) {
+        document.getElementById('fb-status').innerText = "Correct! ✓";
+        fbox.style.background = "#d4edda"; fbox.style.color = "#155724";
+        db.history[word.en] = (db.history[word.en] || 0) + 1;
+        if (db.history[word.en] >= MASTERY_COUNT && db.masteredAtSession[word.en] == null)
+            db.masteredAtSession[word.en] = db.sessionCounter;
+        db.wrongQueue = db.wrongQueue.filter(a => a !== word.en);
+    } else {
+        document.getElementById('fb-status').innerText = "Incorrect ✗";
+        fbox.style.background = "#f8d7da"; fbox.style.color = "#721c24";
+        db.history[word.en] = 0;
+        delete db.masteredAtSession[word.en];
+        if (!db.wrongQueue.includes(word.en)) db.wrongQueue.push(word.en);
+        if (userAns.length > 0) {
+            const ovr = document.getElementById('override-btn');
+            ovr.style.display = "block";
+            ovr.onclick = (e) => { e.stopPropagation(); proposeMeaning(word.en, userAns); };
+        }
+    }
+
+    document.getElementById('fb-meaning').innerText = 'Urdu: ' + word.ur;
+    document.getElementById('fb-meaning').dir = 'rtl';
+    const btn = document.getElementById('action-btn');
+    btn.innerText = "Next (Enter) →";
+    btn.className = "btn-next";
+    save(); updateStats();
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        const ovr = document.getElementById('override-btn');
+        if (state === 'ASKING') checkAnswer();
+        else if (ovr.style.display !== 'block' || document.activeElement !== ovr) handleNext();
+    }
+});
+
+function handleNext() {
+    index++;
+    if (index >= currentSet.length) startSession();
+    else renderWord();
+}
+
+document.getElementById('action-btn').onclick = () => {
+    if (state === 'ASKING') checkAnswer(); else handleNext();
+};
+
+function proposeMeaning(english, suggestion) {
+    document.getElementById('fb-status').innerText = "Added to Dictionary ✓";
+    document.getElementById('feedback-box').style.background = "#fff3cd";
+    document.getElementById('override-btn').style.display = "none";
+    if (!suggestions.some(s => s.en === english && s.ans === suggestion)) {
+        suggestions.push({ en: english, ans: suggestion });
+        localStorage.setItem('urdu_suggestions', JSON.stringify(suggestions));
+    }
+    renderAdmin();
+}
+
+function renderAdmin() {
+    const body = document.getElementById('suggestion-body');
+    body.innerHTML = "";
+    suggestions.forEach((s, i) => {
+        body.insertAdjacentHTML('beforeend', '<tr><td>' + escapeHtml(s.en) + '</td><td class="urdu-cell">' + escapeHtml(s.ans) + '</td><td><button onclick="approve(' + i + ')" style="padding:2px 5px; background:green; color:white; font-size:10px; margin:0; width:auto;">OK</button> <button onclick="del(' + i + ')" style="padding:2px 5px; background:red; color:white; font-size:10px; margin:0; width:auto;">X</button></td></tr>');
+    });
+}
+
+function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+}
+
+function approve(i) {
+    const s = suggestions[i];
+    if (!db.userMeanings[s.en]) db.userMeanings[s.en] = [];
+    db.userMeanings[s.en].push(s.ans);
+    suggestions.splice(i, 1);
+    localStorage.setItem('urdu_suggestions', JSON.stringify(suggestions));
+    save(); renderAdmin();
+}
+
+function del(i) { suggestions.splice(i, 1); localStorage.setItem('urdu_suggestions', JSON.stringify(suggestions)); renderAdmin(); }
+
+function updateStats() {
+    const total = rawData.length;
+    const mastered = rawData.filter(w => (db.history[w.en] || 0) >= MASTERY_COUNT).length;
+    document.getElementById('perc').innerText = mastered + '/' + total;
+    document.getElementById('wrongs').innerText = db.wrongQueue.length;
+}
+
+function save() { localStorage.setItem('urdu_en_ur_v1', JSON.stringify(db)); }
+function resetDB() { if (confirm("Clear all your progress?")) { localStorage.clear(); location.reload(); } }
+
+startSession();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

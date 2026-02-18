@@ -1,0 +1,18 @@
+{
+  "name": "English to Urdu Words – Excellence",
+  "short_name": "En→Urdu Words",
+  "description": "Cambridge O Level – English to Urdu word practice & essay vocabulary",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#2c3e50",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
